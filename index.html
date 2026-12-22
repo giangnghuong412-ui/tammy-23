@@ -207,14 +207,14 @@ Love you and thank you for being with me in both daily times and special times! 
 
       <div class="namsang-zone">
         <div class="hud-top">
-          <strong>ZONE: NAMSANG</strong>
-          <button class="btn" style="width:auto;padding:6px 10px" onclick="document.getElementById('namsangInput').click()">ADD NAMSANG IMG</button>
+          <strong>ZONE: NAMSAN SEOUL</strong>
+          <button class="btn" style="width:auto;padding:6px 10px" onclick="document.getElementById('namsangInput').click()">ADD NAMSAN IMG</button>
           <input id="namsangInput" type="file" accept="image/*" class="hidden" />
         </div>
         <div class="namsang-frame">
-          <img id="imgNamsang" alt="namsang" />
+          <img id="imgNamsang" alt="Tháp Namsan Seoul" />
         </div>
-        <small id="namsangCaption" style="display:block;margin-top:6px">Manifesting Korea trip with Tammy ✈️</small>
+        <small id="namsangCaption" style="display:block;margin-top:6px">Namsan Seoul Tower — Manifesting Korea trip with Tammy 🇰🇷✈️</small>
       </div>
 
       <div class="row">
@@ -230,7 +230,7 @@ Love you and thank you for being with me in both daily times and special times! 
       puzzle: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
       hieuthuhai: ["./hieuthuhai.jpg.jpg", "./hieuthuhai.jpg"],
       satoHideo: ["./imagessato-hideo.jxl.jpg", "./sato-hideo.jpg"],
-      namsang: ["./namsang.jpg.jpg", "./namsang.jpg", "./images/namsang.jpg"]
+      namsan: ["./namsan.jpg", "./namsan.jpg.jpg", "./images/namsan.jpg"]
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -244,12 +244,12 @@ Love you and thank you for being with me in both daily times and special times! 
       </svg>
     `);
 
-    const NAMSANG_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+    const NAMSAN_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
         <rect width="800" height="600" fill="#ffe8f1"/>
         <rect x="36" y="36" width="728" height="528" rx="18" fill="#fff9fb" stroke="#1b1720" stroke-width="8"/>
-        <text x="400" y="275" text-anchor="middle" font-size="54" font-family="monospace" font-weight="bold" fill="#1b1720">NAMSANG</text>
-        <text x="400" y="340" text-anchor="middle" font-size="26" font-family="monospace" fill="#e66194">ADD NAMSANG IMG TO UPLOAD</text>
+        <text x="400" y="275" text-anchor="middle" font-size="48" font-family="monospace" font-weight="bold" fill="#1b1720">NAMSAN SEOUL</text>
+        <text x="400" y="340" text-anchor="middle" font-size="24" font-family="monospace" fill="#e66194">ADD NAMSAN IMG TO UPLOAD</text>
       </svg>
     `);
 
@@ -314,10 +314,10 @@ Love you and thank you for being with me in both daily times and special times! 
       const imgNamsang = document.getElementById("imgNamsang");
       const namsangCaption = document.getElementById("namsangCaption");
       imgNamsang.onerror = () => { imgNamsang.src = NAMSANG_FALLBACK_SVG; };
-      tryCandidates(PRESET_IMAGES.namsang, NAMSANG_FALLBACK_SVG, (src, matchedUrl) => {
+      tryCandidates(PRESET_IMAGES.namsan, NAMSANG_FALLBACK_SVG, (src, matchedUrl) => {
         imgNamsang.src = src;
         if (matchedUrl) {
-          namsangCaption.textContent = `Loaded: ${matchedUrl}`;
+          namsangCaption.textContent = `Namsan Seoul Tower • Loaded: ${matchedUrl}`;
         }
       });
     }
@@ -441,7 +441,7 @@ Love you and thank you for being with me in both daily times and special times! 
       const f = e.target.files?.[0];
       if (!f) return;
       document.getElementById("imgNamsang").src = URL.createObjectURL(f);
-      document.getElementById("namsangCaption").textContent = `Loaded: ${f.name}`;
+      document.getElementById("namsangCaption").textContent = `Namsan Seoul Tower • Loaded: ${f.name}`;
     });
 
     applyPresetMedia();
