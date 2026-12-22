@@ -101,20 +101,44 @@
     }
     .namsang-frame {
       margin-top: 8px;
-      border: 2.5px solid var(--ink);
+      border: 2.5px dashed var(--ink);
       border-radius: 10px;
       overflow: hidden;
-      background: #ffe5ef;
+      background: #ffe8f1;
       aspect-ratio: 4 / 3;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     .namsang-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: none;
+    }
+    .namsang-frame.has-photo img {
       display: block;
+    }
+    .namsang-placeholder {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .namsang-frame.has-photo .namsang-placeholder {
+      display: none;
+    }
+    .namsang-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #ffffff;
     }
     .hidden { display: none; }
   </style>
@@ -211,7 +235,12 @@ Love you and thank you for being with me in both daily times and special times! 
           <button class="btn" style="width:auto;padding:6px 10px" onclick="document.getElementById('namsangInput').click()">ADD NAMSAN IMG</button>
           <input id="namsangInput" type="file" accept="image/*" class="hidden" />
         </div>
-        <div class="namsang-frame">
+        <div class="namsang-frame" id="namsangFrame">
+          <div class="namsang-placeholder">
+            <span class="namsang-tag">COMING SOON • SEOUL</span>
+            <strong>[ CHỜ ẢNH REAL THÁP NAMSAN SEOUL ]</strong>
+            <small>Slot giữ chỗ cho ảnh chụp thật tại Namsan Seoul Tower</small>
+          </div>
           <img id="imgNamsang" alt="Tháp Namsan Seoul" />
         </div>
         <small id="namsangCaption" style="display:block;margin-top:6px">Namsan Seoul Tower — Manifesting Korea trip with Tammy 🇰🇷✈️</small>
@@ -229,8 +258,7 @@ Love you and thank you for being with me in both daily times and special times! 
       bg: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
       puzzle: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
       hieuthuhai: ["./hieuthuhai.jpg.jpg", "./hieuthuhai.jpg"],
-      satoHideo: ["./imagessato-hideo.jxl.jpg", "./sato-hideo.jpg"],
-      namsan: ["./namsan.jpg"]
+      satoHideo: ["./imagessato-hideo.jxl.jpg", "./sato-hideo.jpg"]
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -241,15 +269,6 @@ Love you and thank you for being with me in both daily times and special times! 
         <circle cx="345" cy="260" r="14" fill="#1b1720"/>
         <path d="M250 325 Q300 370 350 325" fill="none" stroke="#1b1720" stroke-width="10" stroke-linecap="round"/>
         <text x="300" y="510" text-anchor="middle" font-size="44" font-family="monospace" font-weight="bold" fill="#1b1720">BABY TAM</text>
-      </svg>
-    `);
-
-    const NAMSAN_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-        <rect width="800" height="600" fill="#ffe8f1"/>
-        <rect x="36" y="36" width="728" height="528" rx="18" fill="#fff9fb" stroke="#1b1720" stroke-width="8"/>
-        <text x="400" y="275" text-anchor="middle" font-size="48" font-family="monospace" font-weight="bold" fill="#1b1720">NAMSAN SEOUL</text>
-        <text x="400" y="340" text-anchor="middle" font-size="24" font-family="monospace" fill="#e66194">ADD NAMSAN IMG TO UPLOAD</text>
       </svg>
     `);
 
@@ -310,30 +329,6 @@ Love you and thank you for being with me in both daily times and special times! 
       tryCandidates(PRESET_IMAGES.satoHideo, FALLBACK_SVG, (src) => {
         imgSato.src = src;
       });
-
-      const imgNamsang = document.getElementById("imgNamsang");
-      const namsangCaption = document.getElementById("namsangCaption");
-      const cacheBust = Date.now();
-      let fallbackIdx = 0;
-      const namsangList = PRESET_IMAGES.namsan;
-
-      imgNamsang.onload = () => {
-        if (imgNamsang.src.startsWith("data:image/svg+xml")) return;
-        const cleanName = imgNamsang.src.split("/").pop().split("?")[0];
-        namsangCaption.textContent = `Namsan Seoul Tower • Loaded: ${cleanName}`;
-      };
-
-      imgNamsang.onerror = () => {
-        fallbackIdx += 1;
-        if (fallbackIdx < namsangList.length) {
-          imgNamsang.src = `${namsangList[fallbackIdx]}?t=${cacheBust}`;
-        } else {
-          imgNamsang.onerror = null;
-          imgNamsang.src = NAMSANG_FALLBACK_SVG;
-        }
-      };
-
-      imgNamsang.src = `${namsangList[0]}?t=${cacheBust}`;
     }
 
     function renderPuzzle() {
@@ -454,8 +449,10 @@ Love you and thank you for being with me in both daily times and special times! 
     document.getElementById("namsangInput").addEventListener("change", (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      document.getElementById("imgNamsang").onerror = null;
-      document.getElementById("imgNamsang").src = URL.createObjectURL(f);
+      const frame = document.getElementById("namsangFrame");
+      const img = document.getElementById("imgNamsang");
+      img.src = URL.createObjectURL(f);
+      frame.classList.add("has-photo");
       document.getElementById("namsangCaption").textContent = `Namsan Seoul Tower • Loaded: ${f.name}`;
     });
 
