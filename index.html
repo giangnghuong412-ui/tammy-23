@@ -1,745 +1,345 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TAMMY QUEST: LVL 22 → LVL 23 🎀</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Silkscreen (pixel headers) & Nunito (clean readable UI) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        'pixel': ['Silkscreen', 'monospace'],
-                        'ui': ['Nunito', 'sans-serif'],
-                    },
-                    colors: {
-                        'ink': '#1a1a1a',
-                        'pastel-bg': '#fff5f8',
-                        'pastel-pink': '#ffd6e7',
-                        'pastel-hot': '#ff85b3',
-                        'pastel-deep': '#f05692',
-                        'pastel-cream': '#fffdf9',
-                    },
-                    boxShadow: {
-                        'neo': '4px 4px 0px #1a1a1a',
-                        'neo-sm': '2px 2px 0px #1a1a1a',
-                        'neo-lg': '6px 6px 0px #1a1a1a',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Clean Y2K / Cozy Retro Pixel Grid Background */
-        body {
-            font-family: 'Nunito', sans-serif;
-            color: #1a1a1a;
-            background-color: #fff5f8;
-            background-image: 
-                linear-gradient(to right, rgba(255, 133, 179, 0.18) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 133, 179, 0.18) 1px, transparent 1px);
-            background-size: 24px 24px;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Optional custom wallpaper overlay */
-        #custom-bg-layer {
-            position: fixed;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            opacity: 0.2;
-            z-index: -1;
-            pointer-events: none;
-            transition: background-image 0.4s ease;
-        }
-
-        /* Neo-brutalist button press feedback */
-        .neo-btn {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .neo-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 0px 0px 0px #1a1a1a !important;
-        }
-
-        /* 3x3 Puzzle Tile Styling */
-        .puzzle-tile {
-            background-repeat: no-repeat;
-            background-size: 300% 300%;
-            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
-            cursor: pointer;
-            user-select: none;
-            position: relative;
-        }
-        .puzzle-tile.selected {
-            transform: scale(0.92);
-            border-color: #f05692 !important;
-            box-shadow: 0 0 0 3px #ff85b3, 0 0 12px rgba(240, 86, 146, 0.5);
-            z-index: 10;
-        }
-        @keyframes tilePop {
-            0% { transform: scale(0.88); }
-            50% { transform: scale(1.04); }
-            100% { transform: scale(1); }
-        }
-        .tile-pop {
-            animation: tilePop 0.22s ease;
-        }
-
-        /* Candle flame animation */
-        @keyframes flicker {
-            0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 1; }
-            50% { transform: translateX(-50%) scale(1.14, 0.92) rotate(2deg); opacity: 0.9; }
-        }
-        .flame {
-            animation: flicker 0.16s infinite alternate;
-            transform-origin: center bottom;
-        }
-
-        /* Smoke animation */
-        @keyframes smokeRise {
-            0% { transform: translateX(-50%) translateY(0) scale(0.6); opacity: 0.85; }
-            100% { transform: translateX(-50%) translateY(-48px) scale(2.4); opacity: 0; }
-        }
-        .smoke {
-            animation: smokeRise 1.2s ease-out forwards;
-        }
-
-        /* Stage transition fade-in */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .stage-enter {
-            animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tammy Quest — LVL 22 → 23</title>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --grid: rgba(255, 130, 175, 0.14);
+      --pink: #ff8fb8;
+      --pink-dark: #e66194;
+      --ink: #1b1720;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+    .box {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bar-wrap { height: 12px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 8px; background: #ffe5ef; }
+    .bar-fill { height: 100%; width: 78%; background: #36c96c; transition: width 0.35s ease; }
+    .btn {
+      width: 100%;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      background: #ffe1ec;
+      color: var(--ink);
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn.primary { background: var(--pink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .puzzle-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      border: 3px solid var(--ink);
+      padding: 4px;
+      background: #ffd6e5;
+      border-radius: 8px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--ink);
+      background-size: 300% 300%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      position: relative;
+    }
+    .tile.selected { outline: 3px solid #ff2e7e; z-index: 2; }
+    .stage { display: none; }
+    .stage.active { display: block; }
+    .cake-area { text-align: center; padding: 10px 0; }
+    .flame { font-size: 34px; display: inline-block; transition: transform 0.2s, opacity 0.2s; }
+    .flame.out { opacity: 0.15; transform: scale(0.5); }
+    .cast { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .char { border: 2px solid var(--ink); border-radius: 10px; padding: 8px; text-align: center; background: #fff9fb; }
+    .char img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; border: 2px solid var(--ink); }
+    .dialog { margin-top: 10px; border: 2.5px solid var(--ink); border-radius: 10px; padding: 10px; background: #fff0f6; min-height: 76px; }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col items-center py-4 px-3 relative">
+<body>
+  <div class="app">
+    <div class="box">
+      <div class="hud-top">
+        <div>
+          <strong>TAMMY QUEST</strong><br />
+          <small>PLAYER: TAMMY (TÂM EM BÉ)</small>
+        </div>
+        <button class="btn" style="width:auto;padding:6px 10px" onclick="document.getElementById('bgInput').click()">BG IMG</button>
+        <input id="bgInput" type="file" accept="image/*" class="hidden" />
+      </div>
+      <div class="hud-top" style="margin-top:10px">
+        <span id="lvlBadge"><strong>LVL 22</strong></span>
+        <span id="lvlStatus"><small>NEXT: LVL 23 [LOCKED]</small></span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="xpBar"></div></div>
+    </div>
 
-    <!-- Optional Custom Wallpaper Layer -->
-    <div id="custom-bg-layer"></div>
+    <!-- STAGE 1: PUZZLE -->
+    <div class="box stage active" id="stage1">
+      <small>STAGE 1 / 3</small>
+      <h3 style="margin:4px 0">BABY TAMMY PUZZLE</h3>
+      <small>Arrange Baby Tammy in the right order to unlock LVL 23!</small>
 
-    <!-- Hidden File Inputs for Phone Gallery Uploads -->
-    <input type="file" id="upload-bg" accept="image/*" class="hidden">
-    <input type="file" id="upload-puzzle" accept="image/*" class="hidden">
-    <input type="file" id="upload-hieuthuhai" accept="image/*" class="hidden">
-    <input type="file" id="upload-sato" accept="image/*" class="hidden">
+      <div style="margin-top:10px">
+        <button class="btn" onclick="document.getElementById('puzzleInput').click()">UPLOAD BABY TAMMY PHOTO</button>
+        <input id="puzzleInput" type="file" accept="image/*" class="hidden" />
+      </div>
 
-    <!-- Main Mobile Container (Max 450px) -->
-    <main class="w-full max-w-[450px] space-y-4 pb-16">
+      <div class="puzzle-grid" id="puzzleGrid"></div>
 
-        <!-- ============================================ -->
-        <!-- TOP HUD / PLAYER STATUS HEADER               -->
-        <!-- ============================================ -->
-        <header class="bg-pastel-cream border-2 border-ink rounded-2xl p-3.5 shadow-neo">
-            <div class="flex items-center justify-between border-b-2 border-ink/10 pb-2.5 mb-2.5">
-                <div class="flex items-center gap-2.5">
-                    <!-- Minimal Pixel Bow Icon -->
-                    <svg viewBox="0 0 64 44" class="w-9 h-7 shrink-0">
-                        <ellipse cx="18" cy="22" rx="14" ry="11" fill="#ff85b3" stroke="#1a1a1a" stroke-width="4"/>
-                        <ellipse cx="46" cy="22" rx="14" ry="11" fill="#ff85b3" stroke="#1a1a1a" stroke-width="4"/>
-                        <circle cx="32" cy="22" r="8" fill="#ffd6e7" stroke="#1a1a1a" stroke-width="4"/>
-                    </svg>
-                    <div>
-                        <h1 id="hud-title" class="font-pixel text-[13px] leading-tight text-ink">
-                            TAMMY QUEST
-                        </h1>
-                        <p class="font-pixel text-[9px] text-pastel-deep">
-                            PLAYER: TAMMY (TÂM EM BÉ)
-                        </p>
-                    </div>
-                </div>
-                <button onclick="document.getElementById('upload-bg').click()" 
-                        class="neo-btn px-2.5 py-1.5 bg-pastel-pink hover:bg-pastel-hot border-2 border-ink rounded-lg shadow-neo-sm font-pixel text-[8px] text-ink shrink-0">
-                    BG IMG
-                </button>
-            </div>
+      <div class="row">
+        <button class="btn" onclick="shuffleTiles()">SHUFFLE</button>
+        <button class="btn" id="solveBtn" onclick="autoSolve()">AUTO-SOLVE</button>
+      </div>
 
-            <!-- Level Status & Progress Bar -->
-            <div class="space-y-1.5">
-                <div class="flex items-center justify-between font-pixel text-[9px]">
-                    <span id="hud-current-lvl" class="px-2 py-0.5 bg-pastel-pink border-2 border-ink rounded-md font-bold text-ink">
-                        LVL 22
-                    </span>
-                    <span id="hud-next-lvl" class="text-ink/75 font-bold">
-                        NEXT LEVEL: LVL 23 [LOCKED]
-                    </span>
-                </div>
-                <!-- XP / Progress Bar -->
-                <div class="w-full h-3.5 bg-white border-2 border-ink rounded-full overflow-hidden p-0.5">
-                    <div id="hud-progress-bar" class="h-full bg-pastel-hot rounded-full transition-all duration-700" style="width: 15%;"></div>
-                </div>
-            </div>
-        </header>
+      <div id="unlockBox" class="hidden" style="margin-top:12px">
+        <button class="btn primary" onclick="goStage(2)">LVL 23 UNLOCKED — CLAIM GIFT &amp; CONTINUE</button>
+      </div>
+    </div>
 
-        <!-- ============================================ -->
-        <!-- STAGE 1: 3x3 BABY TAMMY PUZZLE               -->
-        <!-- ============================================ -->
-        <section id="stage-1" class="stage-enter bg-white border-2 border-ink rounded-2xl p-4 shadow-neo space-y-3.5">
-            <div class="flex items-start justify-between gap-2">
-                <div>
-                    <span class="inline-block px-2 py-0.5 bg-ink text-pastel-pink font-pixel text-[8px] rounded mb-1">
-                        STAGE 1 / 3
-                    </span>
-                    <h2 class="font-pixel text-xs text-ink leading-snug">
-                        BABY TAMMY PUZZLE
-                    </h2>
-                    <p class="text-xs font-bold text-ink/70 mt-0.5">
-                        Arrange Baby Tammy in the right order to unlock your gift & LVL 23!
-                    </p>
-                </div>
-                <div class="shrink-0 bg-pastel-bg border-2 border-ink rounded-lg px-2.5 py-1 text-center">
-                    <span class="block font-pixel text-[7px] text-ink/60">MOVES</span>
-                    <span id="move-counter" class="font-pixel text-xs font-bold text-ink">0</span>
-                </div>
-            </div>
+    <!-- STAGE 2: CANDLE -->
+    <div class="box stage" id="stage2">
+      <small>STAGE 2 / 3 • LVL 23</small>
+      <h3 style="margin:4px 0">MAKE A WISH, TAMMY</h3>
+      <div class="cake-area">
+        <div class="flame" id="flame">🕯️🔥</div>
+        <div style="font-size:56px;line-height:1.1">🎂</div>
+        <p id="candleText" style="margin:8px 0">Blow out the 23rd candle to summon your party!</p>
+        <button class="btn primary" id="blowBtn" onclick="blowCandle()">BLOW CANDLE</button>
+      </div>
+    </div>
 
-            <!-- Upload Photo Button -->
-            <button onclick="document.getElementById('upload-puzzle').click()" 
-                    class="neo-btn w-full py-2.5 px-3 bg-pastel-pink hover:bg-pastel-hot border-2 border-ink rounded-xl shadow-neo-sm font-pixel text-[10px] text-ink flex items-center justify-center gap-2">
-                <span>📷</span> UPLOAD BABY TAMMY PHOTO
-            </button>
+    <!-- STAGE 3: CUTSCENE -->
+    <div class="box stage" id="stage3">
+      <small>STAGE 3 / 3 • PARTY CUTSCENE</small>
+      <h3 style="margin:4px 0">HAPPY BIRTHDAY 23!</h3>
+      <div class="cast">
+        <div class="char">
+          <img id="imgHieu" alt="HIEUTHUHAI" />
+          <div style="margin-top:6px"><strong>HIEUTHUHAI</strong></div>
+        </div>
+        <div class="char">
+          <img id="imgSato" alt="Sato Hideo" />
+          <div style="margin-top:6px"><strong>Sato Hideo</strong></div>
+        </div>
+      </div>
+      <div class="dialog">
+        <div id="speaker" style="font-weight:700;margin-bottom:4px"></div>
+        <div id="lineText"></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="nextBtn" onclick="nextLine()">NEXT »</button>
+        <button class="btn" onclick="replayGame()">REPLAY</button>
+      </div>
+    </div>
+  </div>
 
-            <!-- 3x3 Puzzle Board -->
-            <div class="relative w-full aspect-square rounded-xl overflow-hidden border-[3px] border-ink bg-pastel-bg p-1 shadow-neo-sm">
-                <div id="puzzle-grid" class="grid grid-cols-3 grid-rows-3 gap-1 w-full h-full">
-                    <!-- 9 Tiles injected by JavaScript -->
-                </div>
+  <script>
+    // Sửa đúng tên thư mục & tên file ảnh thật trong repo của bạn (có phân biệt hoa/thường)
+    const PRESET_IMAGES = {
+      bg: "./12tammy/bg.jpg",
+      puzzle: "./12tammy/baby-tammy.jpg",
+      hieuthuhai: "./12tammy/hieuthuhai.jpg",
+      satoHideo: "./12tammy/sato-hideo.jpg"
+    };
 
-                <!-- Hint / Full Preview Overlay -->
-                <div id="hint-overlay" class="hidden absolute inset-1 rounded-lg overflow-hidden z-20 border-2 border-ink pointer-events-none">
-                    <img id="hint-image" src="" alt="Puzzle Hint Preview" class="w-full h-full object-cover opacity-90">
-                    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-ink text-white font-pixel text-[8px] rounded">
-                        PREVIEW MODE
-                    </div>
-                </div>
-            </div>
+    const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+        <rect width="600" height="600" fill="#ffe3ee"/>
+        <circle cx="300" cy="280" r="120" fill="#fff" stroke="#1b1720" stroke-width="10"/>
+        <circle cx="255" cy="260" r="14" fill="#1b1720"/>
+        <circle cx="345" cy="260" r="14" fill="#1b1720"/>
+        <path d="M250 325 Q300 370 350 325" fill="none" stroke="#1b1720" stroke-width="10" stroke-linecap="round"/>
+        <text x="300" y="510" text-anchor="middle" font-size="44" font-family="monospace" font-weight="bold" fill="#1b1720">BABY TAM</text>
+      </svg>
+    `);
 
-            <!-- Controls: Shuffle & Hint -->
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="shuffle-btn" class="neo-btn py-2.5 px-3 bg-white hover:bg-pastel-bg border-2 border-ink rounded-xl shadow-neo-sm font-pixel text-[10px] text-ink">
-                    🔀 SHUFFLE
-                </button>
-                <button id="hint-btn" class="neo-btn py-2.5 px-3 bg-white hover:bg-pastel-bg border-2 border-ink rounded-xl shadow-neo-sm font-pixel text-[10px] text-ink">
-                    👀 HINT / PREVIEW
-                </button>
-            </div>
+    const state = {
+      puzzleSrc: PRESET_IMAGES.puzzle,
+      order: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      selected: null,
+      solved: false,
+      lineIdx: 0
+    };
 
-            <!-- Solved Banner (Hidden until solved) -->
-            <div id="puzzle-solved-banner" class="hidden stage-enter bg-[#e7f9ed] border-2 border-ink rounded-xl p-3 text-center space-y-2.5 shadow-neo-sm">
-                <p class="font-pixel text-[11px] font-bold text-[#1f7a44]">
-                    🎉 PUZZLE COMPLETE! LVL 23 UNLOCKED!
-                </p>
-                <button id="claim-gift-btn" class="neo-btn w-full py-3 px-4 bg-pastel-hot hover:bg-pastel-deep hover:text-white border-2 border-ink rounded-xl shadow-neo font-pixel text-xs text-ink">
-                    🎁 CLAIM GIFT & CONTINUE
-                </button>
-            </div>
+    const DIALOGS = [
+      { who: "HIEUTHUHAI", text: "Level 22 cleared! Welcome to LVL 23, Tammy — may every quest this year drop legendary wins." },
+      { who: "Sato Hideo", text: "Happy 23rd Birthday, Tammy. Keep your HP high, your squad close, and enjoy the spotlight." },
+      { who: "SYSTEM", text: "ACHIEVEMENT UNLOCKED: TAMMY LVL 23 — Wishing you endless joy, health, and main-character energy!" }
+    ];
 
-            <!-- Discreet Skip / Auto-Solve button for quick testing -->
-            <div class="text-center pt-1">
-                <button id="skip-solve-btn" class="text-[10px] font-pixel text-ink/40 hover:text-ink underline underline-offset-2">
-                    [ Skip / Auto-Solve ]
-                </button>
-            </div>
-        </section>
+    function resolveImage(url, onReady) {
+      const probe = new Image();
+      probe.onload = () => onReady(url);
+      probe.onerror = () => onReady(FALLBACK_SVG);
+      probe.src = url;
+    }
 
-        <!-- ============================================ -->
-        <!-- STAGE 2: BLOW OUT THE CANDLES                -->
-        <!-- ============================================ -->
-        <section id="stage-2" class="hidden stage-enter bg-pastel-cream border-2 border-ink rounded-2xl p-5 shadow-neo text-center space-y-4">
-            <div>
-                <span class="inline-block px-2.5 py-0.5 bg-ink text-pastel-pink font-pixel text-[8px] rounded-md mb-1.5">
-                    STAGE 2 / 3 • LVL 23 UNLOCKED
-                </span>
-                <h2 class="font-pixel text-sm text-ink">
-                    MISSION CLEAR!
-                </h2>
-                <p id="stage2-subtitle" class="text-xs font-bold text-ink/75 mt-1 leading-relaxed">
-                    LEVEL 23 UNLOCKED! Make a wish & tap to blow out the candles.
-                </p>
-            </div>
-
-            <!-- Interactive Neo-Brutalist Birthday Cake -->
-            <div class="relative w-56 h-48 mx-auto flex items-end justify-center cursor-pointer" id="cake-trigger">
-                
-                <!-- Candle Glow -->
-                <div id="candle-glow" class="absolute top-1 left-1/2 -translate-x-1/2 w-28 h-28 bg-amber-300/45 rounded-full blur-xl transition-opacity duration-300"></div>
-
-                <!-- Flames -->
-                <div id="flames-container" class="absolute top-4 left-1/2 -translate-x-1/2 flex gap-8 z-20">
-                    <div class="relative w-4 h-7">
-                        <div class="flame absolute bottom-0 left-1/2 w-4 h-6 bg-gradient-to-t from-orange-500 via-yellow-400 to-yellow-100 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border border-ink"></div>
-                    </div>
-                    <div class="relative w-4 h-7">
-                        <div class="flame absolute bottom-0 left-1/2 w-4 h-6 bg-gradient-to-t from-orange-500 via-yellow-400 to-yellow-100 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border border-ink"></div>
-                    </div>
-                </div>
-
-                <!-- Smoke Puffs -->
-                <div id="smoke-container" class="hidden absolute top-4 left-1/2 -translate-x-1/2 flex gap-10 z-20">
-                    <div class="relative w-3 h-3"><div class="smoke w-3 h-3 bg-ink/40 rounded-full"></div></div>
-                    <div class="relative w-3 h-3"><div class="smoke w-3 h-3 bg-ink/40 rounded-full"></div></div>
-                </div>
-
-                <!-- Pixel "23" Candles -->
-                <div class="absolute top-12 left-1/2 -translate-x-1/2 flex gap-3.5 z-10 font-pixel text-5xl font-bold text-pastel-deep drop-shadow-[2px_2px_0px_#1a1a1a]">
-                    <span>2</span>
-                    <span>3</span>
-                </div>
-
-                <!-- Cake Body -->
-                <div class="relative w-48 h-22 mt-auto">
-                    <!-- White Frosting -->
-                    <div class="absolute top-0 left-1 right-1 h-9 bg-white border-2 border-ink rounded-t-2xl z-10 flex items-center justify-center gap-4">
-                        <span class="w-2.5 h-2.5 rounded-full bg-pastel-hot border border-ink"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-pastel-pink border border-ink"></span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-pastel-hot border border-ink"></span>
-                    </div>
-                    <!-- Pink Base -->
-                    <div class="relative top-3 h-16 bg-pastel-pink border-2 border-ink rounded-xl shadow-neo-sm flex items-end justify-center pb-2.5">
-                        <span class="font-pixel text-[9px] text-ink/80 tracking-widest">HAPPY BDAY 23</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Action Button -->
-            <button id="blow-btn" class="neo-btn w-full py-3.5 px-4 bg-pastel-hot hover:bg-pastel-deep hover:text-white border-2 border-ink rounded-xl shadow-neo font-pixel text-xs text-ink flex items-center justify-center gap-2">
-                <span>🌬️ BLOW CANDLES</span>
-            </button>
-        </section>
-
-        <!-- ============================================ -->
-        <!-- STAGE 3: RPG CUTSCENE (HIEUTHUHAI & SATO)    -->
-        <!-- ============================================ -->
-        <section id="stage-3" class="hidden stage-enter bg-pastel-cream border-2 border-ink rounded-2xl shadow-neo-lg overflow-hidden">
-            <!-- Header Bar -->
-            <div class="bg-ink text-pastel-pink px-4 py-2.5 flex items-center justify-between">
-                <span class="font-pixel text-[9px] tracking-wider flex items-center gap-1.5">
-                    <span class="inline-block w-2 h-2 bg-pastel-hot rounded-full animate-pulse"></span>
-                    STAGE 3 / 3 • SPECIAL GUESTS
-                </span>
-                <span id="dialogue-step-badge" class="font-pixel text-[9px] text-white">1 / 2</span>
-            </div>
-
-            <div class="p-4 space-y-4">
-                <!-- Character Cards Row (Both Avatars Visible) -->
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- HIEUTHUHAI Avatar -->
-                    <div id="card-hth" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 border-ink bg-white shadow-neo-sm transition-all">
-                        <img id="img-hieuthuhai" 
-                             src="https://placehold.co/180x180/e6ebf0/1a1a1a?text=HIEUTHUHAI" 
-                             alt="HIEUTHUHAI" 
-                             class="w-20 h-20 rounded-xl object-cover border-2 border-ink">
-                        <span class="font-pixel text-[9px] font-bold text-ink">HIEUTHUHAI</span>
-                        <button onclick="document.getElementById('upload-hieuthuhai').click()" 
-                                class="neo-btn px-2 py-1 bg-pastel-pink hover:bg-pastel-hot border border-ink rounded font-pixel text-[8px] text-ink">
-                            SET PHOTO
-                        </button>
-                    </div>
-
-                    <!-- Sato Hideo Avatar -->
-                    <div id="card-sato" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 border-ink bg-[#2b2129] text-white opacity-60 transition-all">
-                        <img id="img-sato" 
-                             src="https://placehold.co/180x180/1a1a1a/ffd6e7?text=SATO+HIDEO" 
-                             alt="Sato Hideo" 
-                             class="w-20 h-20 rounded-xl object-cover border-2 border-pastel-pink">
-                        <span class="font-pixel text-[9px] font-bold text-pastel-pink">SATO HIDEO</span>
-                        <button onclick="document.getElementById('upload-sato').click()" 
-                                class="neo-btn px-2 py-1 bg-pastel-pink hover:bg-pastel-hot border border-ink rounded font-pixel text-[8px] text-ink">
-                            SET PHOTO
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Retro RPG Dialogue Box -->
-                <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-neo-sm min-h-[125px] flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span id="speaker-name" class="font-pixel text-[11px] font-bold text-pastel-deep">
-                                HIEUTHUHAI
-                            </span>
-                            <span id="speaker-tag" class="font-pixel text-[8px] px-1.5 py-0.5 bg-pastel-pink border border-ink rounded text-ink">
-                                🎤 MAIN STAGE
-                            </span>
-                        </div>
-                        <p id="dialogue-text" class="text-xs font-bold text-ink leading-relaxed"></p>
-                    </div>
-                    <div class="flex justify-end mt-2">
-                        <span class="font-pixel text-[10px] text-pastel-deep animate-bounce">▼</span>
-                    </div>
-                </div>
-
-                <!-- Achievement Badge -->
-                <div class="bg-pastel-pink border-2 border-ink rounded-xl p-2.5 text-center">
-                    <p class="font-pixel text-[9px] text-ink font-bold">
-                        🏆 ACHIEVEMENT: FOREVER BABY TAM
-                    </p>
-                    <p class="font-pixel text-[8px] text-ink/75 mt-0.5">
-                        Cuteness MAX • Luck +2300 • Joy +999
-                    </p>
-                </div>
-
-                <!-- Controls: NEXT & REPLAY GAME -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button id="replay-game-btn" class="neo-btn py-3 px-3 bg-white hover:bg-pastel-bg border-2 border-ink rounded-xl shadow-neo-sm font-pixel text-[10px] text-ink">
-                        ↺ REPLAY GAME
-                    </button>
-                    <button id="next-line-btn" class="neo-btn py-3 px-3 bg-pastel-hot hover:bg-pastel-deep hover:text-white border-2 border-ink rounded-xl shadow-neo font-pixel text-[10px] text-ink">
-                        NEXT »
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="text-center font-pixel text-[9px] text-ink/45 pt-2">
-            TAMMY QUEST • LVL 22 → LVL 23 • 2026
-        </footer>
-    </main>
-
-    <script>
-        // ==========================================
-        // 1. DEFAULT CUTE BABY TAMMY SVG DATA URI
-        // ==========================================
-        const defaultSvg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
-            <rect width="300" height="300" fill="#ffd6e7"/>
-            <circle cx="40" cy="40" r="12" fill="#fff"/>
-            <circle cx="260" cy="50" r="10" fill="#fff"/>
-            <circle cx="50" cy="250" r="14" fill="#ff85b3"/>
-            <circle cx="255" cy="245" r="12" fill="#ff85b3"/>
-            <!-- cute hair -->
-            <circle cx="150" cy="130" r="68" fill="#3a2a2d"/>
-            <!-- bow -->
-            <ellipse cx="122" cy="70" rx="22" ry="14" fill="#f05692" stroke="#1a1a1a" stroke-width="5"/>
-            <ellipse cx="178" cy="70" rx="22" ry="14" fill="#f05692" stroke="#1a1a1a" stroke-width="5"/>
-            <circle cx="150" cy="70" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="5"/>
-            <!-- face -->
-            <circle cx="150" cy="140" r="56" fill="#ffe6d5" stroke="#1a1a1a" stroke-width="5"/>
-            <!-- blush -->
-            <ellipse cx="118" cy="150" rx="10" ry="6" fill="#ff9ebc"/>
-            <ellipse cx="182" cy="150" rx="10" ry="6" fill="#ff9ebc"/>
-            <!-- eyes -->
-            <circle cx="128" cy="136" r="6" fill="#1a1a1a"/>
-            <circle cx="172" cy="136" r="6" fill="#1a1a1a"/>
-            <!-- smile -->
-            <path d="M138 158 Q150 172 162 158" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
-            <!-- cute shirt -->
-            <path d="M88 260 Q88 200 150 200 Q212 200 212 260 Z" fill="#f05692" stroke="#1a1a1a" stroke-width="5"/>
-            <text x="150" y="242" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="18" fill="#fff">BABY TAM</text>
-            <text x="150" y="286" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" fill="#1a1a1a">LVL 22 → 23</text>
-        </svg>`;
-        let puzzleImgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(defaultSvg);
-
-        // ==========================================
-        // 2. CONFETTI HELPER
-        // ==========================================
-        function firePartyConfetti() {
-            const colors = ['#ff85b3', '#ffd6e7', '#1a1a1a', '#ffffff', '#f05692'];
-            confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 }, colors });
-            setTimeout(() => {
-                confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0 }, colors });
-                confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 1 }, colors });
-            }, 220);
+    function applyPresetMedia() {
+      resolveImage(PRESET_IMAGES.bg, (src) => {
+        if (src !== FALLBACK_SVG) {
+          document.body.style.backgroundImage = `url("${src}")`;
+          document.body.style.backgroundSize = "cover";
+          document.body.style.backgroundPosition = "center";
         }
+      });
+      resolveImage(PRESET_IMAGES.puzzle, (src) => {
+        state.puzzleSrc = src;
+        renderPuzzle();
+      });
+      resolveImage(PRESET_IMAGES.hieuthuhai, (src) => {
+        document.getElementById("imgHieu").src = src;
+      });
+      resolveImage(PRESET_IMAGES.satoHideo, (src) => {
+        document.getElementById("imgSato").src = src;
+      });
+    }
 
-        // ==========================================
-        // 3. UNIVERSAL FILE UPLOAD HELPER
-        // ==========================================
-        function setupUpload(inputId, callback) {
-            document.getElementById(inputId).addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => callback(ev.target.result);
-                reader.readAsDataURL(file);
-            });
-        }
+    function renderPuzzle() {
+      const grid = document.getElementById("puzzleGrid");
+      grid.innerHTML = "";
+      state.order.forEach((pieceIdx, pos) => {
+        const tile = document.createElement("div");
+        tile.className = "tile" + (state.selected === pos ? " selected" : "");
+        tile.style.backgroundImage = `url("${state.puzzleSrc}")`;
+        const col = pieceIdx % 3;
+        const row = Math.floor(pieceIdx / 3);
+        tile.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+        tile.onclick = () => handleTileClick(pos);
+        grid.appendChild(tile);
+      });
+    }
 
-        setupUpload('upload-bg', (url) => {
-            document.getElementById('custom-bg-layer').style.backgroundImage = `url('${url}')`;
-        });
-        setupUpload('upload-puzzle', (url) => {
-            puzzleImgUrl = url;
-            document.getElementById('hint-image').src = puzzleImgUrl;
-            initPuzzle();
-        });
-        setupUpload('upload-hieuthuhai', (url) => {
-            document.getElementById('img-hieuthuhai').src = url;
-        });
-        setupUpload('upload-sato', (url) => {
-            document.getElementById('img-sato').src = url;
-        });
+    function handleTileClick(pos) {
+      if (state.solved) return;
+      if (state.selected === null) {
+        state.selected = pos;
+      } else if (state.selected === pos) {
+        state.selected = null;
+      } else {
+        [state.order[state.selected], state.order[pos]] = [state.order[pos], state.order[state.selected]];
+        state.selected = null;
+        checkSolved();
+      }
+      renderPuzzle();
+    }
 
-        // ==========================================
-        // 4. STAGE 1: 3x3 TAP-TO-SWAP PUZZLE LOGIC
-        // ==========================================
-        const puzzleGrid = document.getElementById('puzzle-grid');
-        const moveCounterEl = document.getElementById('move-counter');
-        const solvedBanner = document.getElementById('puzzle-solved-banner');
-        const hintOverlay = document.getElementById('hint-overlay');
-        const hintImage = document.getElementById('hint-image');
+    function shuffleTiles() {
+      state.solved = false;
+      state.selected = null;
+      document.getElementById("unlockBox").classList.add("hidden");
+      do {
+        state.order.sort(() => Math.random() - 0.5);
+      } while (state.order.every((v, i) => v === i));
+      renderPuzzle();
+    }
 
-        let tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-        let selectedIdx = null;
-        let moves = 0;
-        let isSolved = false;
+    function checkSolved() {
+      if (state.order.every((v, i) => v === i)) {
+        state.solved = true;
+        document.getElementById("lvlBadge").innerHTML = "<strong>LVL 23</strong>";
+        document.getElementById("lvlStatus").innerHTML = "<small>LVL 23 UNLOCKED!</small>";
+        document.getElementById("xpBar").style.width = "100%";
+        document.getElementById("unlockBox").classList.remove("hidden");
+      }
+    }
 
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            do {
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-            } while (copy.every((val, idx) => val === idx));
-            return copy;
-        }
+    function autoSolve() {
+      state.order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      state.selected = null;
+      checkSolved();
+      renderPuzzle();
+    }
 
-        function renderPuzzle() {
-            puzzleGrid.innerHTML = '';
-            tileOrder.forEach((pieceId, slotIdx) => {
-                const tile = document.createElement('div');
-                tile.className = 'puzzle-tile rounded-lg border-2 border-ink overflow-hidden';
-                if (selectedIdx === slotIdx) {
-                    tile.classList.add('selected');
-                }
-                const row = Math.floor(pieceId / 3);
-                const col = pieceId % 3;
-                tile.style.backgroundImage = `url("${puzzleImgUrl}")`;
-                tile.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+    function goStage(n) {
+      document.querySelectorAll(".stage").forEach((el) => el.classList.remove("active"));
+      document.getElementById("stage" + n).classList.add("active");
+      if (n === 3) {
+        state.lineIdx = 0;
+        renderDialog();
+      }
+    }
 
-                // Subtle piece number badge while unsolved
-                if (!isSolved) {
-                    const badge = document.createElement('span');
-                    badge.className = 'absolute top-1 left-1 px-1 py-0.5 bg-white/85 border border-ink rounded text-[8px] font-pixel text-ink leading-none';
-                    badge.textContent = pieceId + 1;
-                    tile.appendChild(badge);
-                }
+    function blowCandle() {
+      document.getElementById("flame").classList.add("out");
+      document.getElementById("candleText").textContent = "Wish locked in! Summoning HIEUTHUHAI & Sato Hideo...";
+      document.getElementById("blowBtn").disabled = true;
+      setTimeout(() => goStage(3), 900);
+    }
 
-                tile.addEventListener('click', () => handleTileTap(slotIdx));
-                puzzleGrid.appendChild(tile);
-            });
-        }
+    function renderDialog() {
+      const item = DIALOGS[state.lineIdx];
+      document.getElementById("speaker").textContent = item.who;
+      document.getElementById("lineText").textContent = item.text;
+    }
 
-        function handleTileTap(slotIdx) {
-            if (isSolved) return;
-            if (selectedIdx === null) {
-                selectedIdx = slotIdx;
-                renderPuzzle();
-            } else if (selectedIdx === slotIdx) {
-                selectedIdx = null;
-                renderPuzzle();
-            } else {
-                // Swap tiles
-                [tileOrder[selectedIdx], tileOrder[slotIdx]] = [tileOrder[slotIdx], tileOrder[selectedIdx]];
-                selectedIdx = null;
-                moves++;
-                moveCounterEl.textContent = moves;
-                renderPuzzle();
-                checkPuzzleSolved();
-            }
-        }
+    function nextLine() {
+      if (state.lineIdx < DIALOGS.length - 1) {
+        state.lineIdx += 1;
+        renderDialog();
+      } else {
+        document.getElementById("nextBtn").textContent = "DONE ★";
+      }
+    }
 
-        function checkPuzzleSolved() {
-            const won = tileOrder.every((val, idx) => val === idx);
-            if (won && !isSolved) {
-                isSolved = true;
-                renderPuzzle();
-                // Update HUD from LVL 22 -> LVL 23 UNLOCKED!
-                document.getElementById('hud-current-lvl').textContent = 'LVL 23';
-                document.getElementById('hud-current-lvl').classList.add('bg-[#e7f9ed]', 'text-[#1f7a44]');
-                document.getElementById('hud-next-lvl').textContent = 'LVL 23 UNLOCKED! ★';
-                document.getElementById('hud-next-lvl').classList.add('text-[#1f7a44]');
-                document.getElementById('hud-progress-bar').style.width = '100%';
-                document.getElementById('hud-progress-bar').classList.replace('bg-pastel-hot', 'bg-[#22c55e]');
+    function replayGame() {
+      state.solved = false;
+      document.getElementById("lvlBadge").innerHTML = "<strong>LVL 22</strong>";
+      document.getElementById("lvlStatus").innerHTML = "<small>NEXT: LVL 23 [LOCKED]</small>";
+      document.getElementById("xpBar").style.width = "78%";
+      document.getElementById("flame").classList.remove("out");
+      document.getElementById("blowBtn").disabled = false;
+      document.getElementById("nextBtn").textContent = "NEXT »";
+      shuffleTiles();
+      goStage(1);
+    }
 
-                solvedBanner.classList.remove('hidden');
-                firePartyConfetti();
-            }
-        }
+    document.getElementById("puzzleInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.puzzleSrc = URL.createObjectURL(f);
+      renderPuzzle();
+    });
 
-        function initPuzzle() {
-            isSolved = false;
-            selectedIdx = null;
-            moves = 0;
-            moveCounterEl.textContent = '0';
-            solvedBanner.classList.add('hidden');
-            hintImage.src = puzzleImgUrl;
-            tileOrder = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-            renderPuzzle();
-        }
+    document.getElementById("bgInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      document.body.style.backgroundImage = `url("${url}")`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+    });
 
-        document.getElementById('shuffle-btn').addEventListener('click', () => {
-            if (!isSolved) initPuzzle();
-        });
-
-        document.getElementById('hint-btn').addEventListener('click', () => {
-            hintOverlay.classList.toggle('hidden');
-        });
-
-        document.getElementById('skip-solve-btn').addEventListener('click', () => {
-            tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-            checkPuzzleSolved();
-        });
-
-        // Transition Stage 1 -> Stage 2
-        document.getElementById('claim-gift-btn').addEventListener('click', () => {
-            document.getElementById('stage-1').classList.add('hidden');
-            document.getElementById('stage-2').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // ==========================================
-        // 5. STAGE 2: BLOW OUT THE CANDLES
-        // ==========================================
-        let candleBlown = false;
-        const blowBtn = document.getElementById('blow-btn');
-        const cakeTrigger = document.getElementById('cake-trigger');
-        const flames = document.getElementById('flames-container');
-        const smoke = document.getElementById('smoke-container');
-        const glow = document.getElementById('candle-glow');
-        const stage2Sub = document.getElementById('stage2-subtitle');
-
-        function handleBlowCandles() {
-            if (candleBlown) return;
-            candleBlown = true;
-            flames.classList.add('hidden');
-            glow.classList.add('opacity-0');
-            smoke.classList.remove('hidden');
-            stage2Sub.textContent = "Wish sent to the universe! Special guests are arriving... ✨";
-            blowBtn.disabled = true;
-            blowBtn.textContent = "✨ UNLOCKING CUTSCENE...";
-            firePartyConfetti();
-
-            setTimeout(() => {
-                document.getElementById('stage-2').classList.add('hidden');
-                document.getElementById('stage-3').classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                startCutscene();
-            }, 1350);
-        }
-
-        blowBtn.addEventListener('click', handleBlowCandles);
-        cakeTrigger.addEventListener('click', handleBlowCandles);
-
-        // ==========================================
-        // 6. STAGE 3: RPG CUTSCENE (HIEUTHUHAI & SATO)
-        // ==========================================
-        const dialogueLines = [
-            {
-                speaker: "HIEUTHUHAI",
-                tag: "🎤 MAIN STAGE",
-                activeCard: "hth",
-                text: "Yo! Quest Complete! Happy Level 23, Tammy (Tâm Em Bé). Keep shining with that main character energy—big wins, nonstop joy, and +999 Charm all year long!"
-            },
-            {
-                speaker: "SATO HIDEO",
-                tag: "🕵️ NOIR AGENT",
-                activeCard: "sato",
-                text: "Mission Accomplished. Happy 23rd Birthday, Tammy. Wishing Tâm Em Bé endless warmth, quiet peace, and the sweetest new chapter ahead. Always stay happy."
-            }
-        ];
-
-        let currentLineIdx = 0;
-        let typewriterTimer = null;
-
-        function playLine(idx) {
-            const line = dialogueLines[idx];
-            const elText = document.getElementById('dialogue-text');
-            const elSpeaker = document.getElementById('speaker-name');
-            const elTag = document.getElementById('speaker-tag');
-            const elBadge = document.getElementById('dialogue-step-badge');
-            const cardHth = document.getElementById('card-hth');
-            const cardSato = document.getElementById('card-sato');
-            const nextBtn = document.getElementById('next-line-btn');
-
-            elSpeaker.textContent = line.speaker;
-            elTag.textContent = line.tag;
-            elBadge.textContent = `${idx + 1} / ${dialogueLines.length}`;
-
-            // Highlight active speaker avatar
-            if (line.activeCard === 'hth') {
-                cardHth.classList.remove('opacity-60');
-                cardHth.classList.add('shadow-neo-sm', 'scale-[1.02]');
-                cardSato.classList.add('opacity-60');
-                cardSato.classList.remove('shadow-neo-sm', 'scale-[1.02]');
-            } else {
-                cardSato.classList.remove('opacity-60');
-                cardSato.classList.add('shadow-neo-sm', 'scale-[1.02]');
-                cardHth.classList.add('opacity-60');
-                cardHth.classList.remove('shadow-neo-sm', 'scale-[1.02]');
-            }
-
-            nextBtn.textContent = idx < dialogueLines.length - 1 ? "NEXT »" : "LOOP »";
-
-            // Typewriter effect
-            if (typewriterTimer) clearInterval(typewriterTimer);
-            elText.textContent = '';
-            let charIdx = 0;
-            typewriterTimer = setInterval(() => {
-                if (charIdx < line.text.length) {
-                    elText.textContent += line.text.charAt(charIdx);
-                    charIdx++;
-                } else {
-                    clearInterval(typewriterTimer);
-                }
-            }, 22);
-        }
-
-        function startCutscene() {
-            currentLineIdx = 0;
-            playLine(currentLineIdx);
-        }
-
-        document.getElementById('next-line-btn').addEventListener('click', () => {
-            currentLineIdx = (currentLineIdx + 1) % dialogueLines.length;
-            playLine(currentLineIdx);
-        });
-
-        // Replay entire game from Stage 1 (LVL 22)
-        document.getElementById('replay-game-btn').addEventListener('click', () => {
-            if (typewriterTimer) clearInterval(typewriterTimer);
-            // Reset HUD to LVL 22
-            document.getElementById('hud-current-lvl').textContent = 'LVL 22';
-            document.getElementById('hud-current-lvl').classList.remove('bg-[#e7f9ed]', 'text-[#1f7a44]');
-            document.getElementById('hud-next-lvl').textContent = 'NEXT LEVEL: LVL 23 [LOCKED]';
-            document.getElementById('hud-next-lvl').classList.remove('text-[#1f7a44]');
-            document.getElementById('hud-progress-bar').style.width = '15%';
-            document.getElementById('hud-progress-bar').classList.replace('bg-[#22c55e]', 'bg-pastel-hot');
-
-            // Reset candles
-            candleBlown = false;
-            flames.classList.remove('hidden');
-            glow.classList.remove('opacity-0');
-            smoke.classList.add('hidden');
-            stage2Sub.textContent = "LEVEL 23 UNLOCKED! Make a wish & tap to blow out the candles.";
-            blowBtn.disabled = false;
-            blowBtn.innerHTML = '<span>🌬️ BLOW CANDLES</span>';
-
-            // Show Stage 1
-            document.getElementById('stage-3').classList.add('hidden');
-            document.getElementById('stage-2').classList.add('hidden');
-            document.getElementById('stage-1').classList.remove('hidden');
-            initPuzzle();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // Initialize Puzzle on Load
-        initPuzzle();
-    </script>
+    applyPresetMedia();
+    shuffleTiles();
+  </script>
 </body>
 </html>
