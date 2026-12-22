@@ -230,7 +230,7 @@ Love you and thank you for being with me in both daily times and special times! 
       puzzle: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
       hieuthuhai: ["./hieuthuhai.jpg.jpg", "./hieuthuhai.jpg"],
       satoHideo: ["./imagessato-hideo.jxl.jpg", "./sato-hideo.jpg"],
-      namsan: ["./namsan.jpg.jpg", "./namsang.jpg", "./images/namsang.jpg"]
+      namsan: ["./namsang.jpg.jpg", "./namsang.jpg", "./images/namsang.jpg"]
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -313,13 +313,27 @@ Love you and thank you for being with me in both daily times and special times! 
 
       const imgNamsang = document.getElementById("imgNamsang");
       const namsangCaption = document.getElementById("namsangCaption");
-      imgNamsang.onerror = () => { imgNamsang.src = NAMSANG_FALLBACK_SVG; };
-      tryCandidates(PRESET_IMAGES.namsan, NAMSANG_FALLBACK_SVG, (src, matchedUrl) => {
-        imgNamsang.src = src;
-        if (matchedUrl) {
-          namsangCaption.textContent = `Namsan Seoul Tower • Loaded: ${matchedUrl}`;
+      const cacheBust = Date.now();
+      let fallbackIdx = 0;
+      const namsangList = PRESET_IMAGES.namsan;
+
+      imgNamsang.onload = () => {
+        if (imgNamsang.src.startsWith("data:image/svg+xml")) return;
+        const cleanName = imgNamsang.src.split("/").pop().split("?")[0];
+        namsangCaption.textContent = `Namsan Seoul Tower • Loaded: ${cleanName}`;
+      };
+
+      imgNamsang.onerror = () => {
+        fallbackIdx += 1;
+        if (fallbackIdx < namsangList.length) {
+          imgNamsang.src = `${namsangList[fallbackIdx]}?t=${cacheBust}`;
+        } else {
+          imgNamsang.onerror = null;
+          imgNamsang.src = NAMSANG_FALLBACK_SVG;
         }
-      });
+      };
+
+      imgNamsang.src = `${namsangList[0]}?t=${cacheBust}`;
     }
 
     function renderPuzzle() {
@@ -440,6 +454,7 @@ Love you and thank you for being with me in both daily times and special times! 
     document.getElementById("namsangInput").addEventListener("change", (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      document.getElementById("imgNamsang").onerror = null;
       document.getElementById("imgNamsang").src = URL.createObjectURL(f);
       document.getElementById("namsangCaption").textContent = `Namsan Seoul Tower • Loaded: ${f.name}`;
     });
