@@ -87,7 +87,7 @@
       border-radius: 10px;
       padding: 12px;
       background: #fff0f6;
-      line-height: 1.55;
+      line-height: 1.6;
       font-size: 13px;
       white-space: pre-line;
     }
@@ -201,7 +201,9 @@
       <small>STAGE 4 / 4 • FINAL LEVEL</small>
       <h3 style="margin:4px 0">FROM HALUNY ♐</h3>
 
-      <div class="letter-box" id="halunyLetter">CHÚC TAMMY NGÀY CÀNG RỰC RỠ, TUỔI MỚI LUÔN LÀ CHÍNH MÌNH, ĐƯỢC LÀM ĐIỀU MÌNH THÍCH, ĐÁNH ĐÂU THẮNG ĐÓ, LỠ TRÊN ĐƯỜNG ĐI CÓ VẤP XÍU CŨNG KSAO NHAA, NGÃ Ở ĐÂU ĐỨNG LÊN Ở ĐÓ TẠI VÌ CHÚNG TA LÀ NHỮNG CÔ NÀNG NHÂN MÃ, MANIFEST 1 TRIP ĐI HÀN CÙNG NHAU NHASAAA. LOVE YOU AND THANK YOU FOR BEING WITH ME IN DAILY TIMES AND SPECIAL TIMESS CHEERS 23 TOGETHER!</div>
+      <div class="letter-box" id="halunyLetter">Chúc Tammy ngày càng rực rỡ! ✨ Tuổi mới luôn là chính mình, được làm điều mình thích, đánh đâu thắng đó nha! Lỡ trên đường đi có vấp xíu cũng không sao đâu, ngã ở đâu đứng lên ở đó tại vì chúng ta là những cô nàng Nhân Mã mạnh mẽ LẮM! MỚI 23 TUỔI THOI CỨ THEO PACE CỦA TỤI MÌNH MÀ ĐI KHÁM PHÁ CUỘC ĐỜI NÀY ĐẸP BIẾT BAO 🏹🔥 Manifest một trip đi Hàn Quốc cùng nhau nhéeee! 🇰🇷✈️
+
+Love you and thank you for being with me in both daily times and special times! 💖 Cheers to 23 together! 🥂🎂</div>
 
       <div class="namsang-zone">
         <div class="hud-top">
@@ -223,13 +225,12 @@
   </div>
 
   <script>
-    // Khớp đúng tên file thật ở root repo (có phân biệt hoa/thường)
     const PRESET_IMAGES = {
-      bg: "./baby-tammy.webp.webp",
-      puzzle: "./baby-tammy.webp.webp",
-      hieuthuhai: "./hieuthuhai.jpg.jpg",
-      satoHideo: "./imagessato-hideo.jxl.jpg",
-      namsang: "./namsang.jpg.jpg"
+      bg: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
+      puzzle: ["./baby-tammy.webp.webp", "./baby-tammy.webp"],
+      hieuthuhai: ["./hieuthuhai.jpg.jpg", "./hieuthuhai.jpg"],
+      satoHideo: ["./imagessato-hideo.jxl.jpg", "./sato-hideo.jpg"],
+      namsang: ["./namsang.jpg.jpg", "./namsang.jpg", "./images/namsang.jpg"]
     };
 
     const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -253,7 +254,7 @@
     `);
 
     const state = {
-      puzzleSrc: PRESET_IMAGES.puzzle,
+      puzzleSrc: PRESET_IMAGES.puzzle[0],
       order: [0, 1, 2, 3, 4, 5, 6, 7, 8],
       selected: null,
       solved: false,
@@ -266,34 +267,58 @@
       { who: "SYSTEM", text: "ACHIEVEMENT UNLOCKED: TAMMY LVL 23 — Final level FROM HALUNY is ready!" }
     ];
 
-    function resolveImage(url, fallback, onReady) {
-      if (!url) return onReady(fallback);
-      const probe = new Image();
-      probe.onload = () => onReady(url);
-      probe.onerror = () => onReady(fallback);
-      probe.src = url;
+    function tryCandidates(candidates, fallback, onReady) {
+      const list = Array.isArray(candidates) ? candidates.filter(Boolean) : [candidates].filter(Boolean);
+      let idx = 0;
+
+      function next() {
+        if (idx >= list.length) {
+          onReady(fallback, null);
+          return;
+        }
+        const url = list[idx++];
+        const probe = new Image();
+        probe.onload = () => onReady(url, url);
+        probe.onerror = next;
+        probe.src = url;
+      }
+      next();
     }
 
     function applyPresetMedia() {
-      resolveImage(PRESET_IMAGES.bg, FALLBACK_SVG, (src) => {
-        if (src !== FALLBACK_SVG) {
+      tryCandidates(PRESET_IMAGES.bg, null, (src) => {
+        if (src) {
           document.body.style.backgroundImage = `url("${src}")`;
           document.body.style.backgroundSize = "cover";
           document.body.style.backgroundPosition = "center";
         }
       });
-      resolveImage(PRESET_IMAGES.puzzle, FALLBACK_SVG, (src) => {
+
+      tryCandidates(PRESET_IMAGES.puzzle, FALLBACK_SVG, (src) => {
         state.puzzleSrc = src;
         renderPuzzle();
       });
-      resolveImage(PRESET_IMAGES.hieuthuhai, FALLBACK_SVG, (src) => {
-        document.getElementById("imgHieu").src = src;
+
+      const imgHieu = document.getElementById("imgHieu");
+      imgHieu.onerror = () => { imgHieu.src = FALLBACK_SVG; };
+      tryCandidates(PRESET_IMAGES.hieuthuhai, FALLBACK_SVG, (src) => {
+        imgHieu.src = src;
       });
-      resolveImage(PRESET_IMAGES.satoHideo, FALLBACK_SVG, (src) => {
-        document.getElementById("imgSato").src = src;
+
+      const imgSato = document.getElementById("imgSato");
+      imgSato.onerror = () => { imgSato.src = FALLBACK_SVG; };
+      tryCandidates(PRESET_IMAGES.satoHideo, FALLBACK_SVG, (src) => {
+        imgSato.src = src;
       });
-      resolveImage(PRESET_IMAGES.namsang, NAMSANG_FALLBACK_SVG, (src) => {
-        document.getElementById("imgNamsang").src = src;
+
+      const imgNamsang = document.getElementById("imgNamsang");
+      const namsangCaption = document.getElementById("namsangCaption");
+      imgNamsang.onerror = () => { imgNamsang.src = NAMSANG_FALLBACK_SVG; };
+      tryCandidates(PRESET_IMAGES.namsang, NAMSANG_FALLBACK_SVG, (src, matchedUrl) => {
+        imgNamsang.src = src;
+        if (matchedUrl) {
+          namsangCaption.textContent = `Loaded: ${matchedUrl}`;
+        }
       });
     }
 
